@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Eliminar cuenta · Finanzas con $havi</title>
+  <style>
+    :root {
+      --bg: #0f1e4d;
+      --bg-2: #1d3fa8;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --line: #e2e8f0;
+      --field: #f8fafc;
+      --primary: #2563eb;
+      --danger: #e11d48;
+      --danger-bg: #fff1f2;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --card: #0f172a;
+        --text: #f1f5f9;
+        --muted: #94a3b8;
+        --line: #1e293b;
+        --field: #1e293b;
+        --danger-bg: #4c0519;
+        --ok-bg: #14532d;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(160deg, var(--bg), var(--bg-2));
+      color: var(--text);
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 32px 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .25);
+    }
+    .brand { font-weight: 800; letter-spacing: .5px; color: var(--muted); font-size: 14px; margin-bottom: 20px; text-align: center; }
+    .brand span { color: #f59e0b; }
+    h1 { font-size: 22px; margin: 0 0 10px; }
+    p { color: var(--muted); line-height: 1.5; margin: 0 0 16px; font-size: 15px; }
+    .warn { background: var(--danger-bg); border-radius: 14px; padding: 14px 16px; margin: 0 0 20px; font-size: 14px; line-height: 1.5; }
+    .warn strong { color: var(--danger); }
+    .warn ul { margin: 8px 0 0; padding-left: 18px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: .4px; margin: 14px 0 6px; }
+    input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--field); color: var(--text); font-size: 16px;
+    }
+    .btn {
+      display: block; width: 100%; margin-top: 22px;
+      padding: 14px 20px; border-radius: 12px; border: 0;
+      background: var(--danger); color: #fff;
+      font-weight: 700; font-size: 16px; cursor: pointer;
+    }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .msg { margin-top: 14px; font-size: 14px; min-height: 20px; }
+    .msg.err { color: var(--danger); }
+    .done { text-align: center; }
+    .done .icon {
+      width: 72px; height: 72px; border-radius: 50%; margin: 0 auto 20px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; font-weight: 700; background: var(--ok-bg); color: var(--ok);
+    }
+    .small { font-size: 13px; margin-top: 18px; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="brand">FINANZAS CON <span>$HAVI</span></div>
+
+    <section id="form-view">
+      <h1>Eliminar tu cuenta</h1>
+      <p>Desde aquí puedes eliminar tu cuenta sin abrir la app. También puedes hacerlo en la app: Configuración → Cuenta → Eliminar mi cuenta.</p>
+
+      <div class="warn">
+        <strong>Esto no se puede deshacer.</strong> Se borrarán de forma permanente:
+        <ul>
+          <li>Tus cuentas, tarjetas y todos tus movimientos</li>
+          <li>Presupuesto, metas, inversiones, deudas y cuentas por cobrar</li>
+          <li>Tus categorías, recurrentes y configuración de avisos</li>
+          <li>Tu perfil y tu acceso a la app</li>
+        </ul>
+      </div>
+
+      <form id="form" autocomplete="on">
+        <label for="email">CORREO DE TU CUENTA</label>
+        <input id="email" type="email" autocomplete="email" required>
+
+        <label for="password">CONTRASEÑA</label>
+        <input id="password" type="password" autocomplete="current-password" required>
+
+        <label for="confirm">ESCRIBE LA PALABRA ELIMINAR <span style="font-weight:400">(no tu correo)</span></label>
+        <input id="confirm" type="text" autocapitalize="characters" autocomplete="off" placeholder="ELIMINAR" required>
+
+        <button class="btn" id="submit" type="submit" disabled>Eliminar mi cuenta</button>
+        <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section id="done-view" class="done" hidden>
+      <div class="icon">✓</div>
+      <h1>Tu cuenta fue eliminada</h1>
+      <p>Borramos tu cuenta y todos tus datos. Gracias por haber usado Finanzas con $havi.</p>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.116.0/dist/umd/supabase.js"></script>
+  <script>
+    (function () {
+      // Clave pública (la misma que usa la app); la seguridad la da el inicio de sesión.
+      var client = window.supabase.createClient("https://fifmjrowwzzwfzlgjpum.supabase.co", "sb_publishable_otD5Rkg6tIhKLFcQf66e-g_-GFbN6hi", {
+        auth: { persistSession: false, autoRefreshToken: false }
+      });
+
+      var form = document.getElementById("form");
+      var email = document.getElementById("email");
+      var password = document.getElementById("password");
+      var confirmInput = document.getElementById("confirm");
+      var submit = document.getElementById("submit");
+      var msg = document.getElementById("msg");
+
+      function refresh() {
+        submit.disabled = !(email.value.trim() && password.value && confirmInput.value.trim().toUpperCase() === "ELIMINAR");
+      }
+      [email, password, confirmInput].forEach(function (el) { el.addEventListener("input", refresh); });
+
+      function show(text, isError) {
+        msg.textContent = text;
+        msg.className = "msg" + (isError ? " err" : "");
+      }
+
+      form.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        if (submit.disabled) return;
+        if (!window.confirm("¿Eliminar tu cuenta y todos tus datos para siempre?")) return;
+
+        submit.disabled = true;
+        show("Eliminando tu cuenta...", false);
+        try {
+          var login = await client.auth.signInWithPassword({ email: email.value.trim(), password: password.value });
+          if (login.error || !login.data.user) {
+            show("El correo o la contraseña no son correctos.", true);
+            refresh();
+            return;
+          }
+          var res = await client.rpc("delete_my_account");
+          if (res.error) throw res.error;
+          await client.auth.signOut({ scope: "local" }).catch(function () {});
+          password.value = "";
+          document.getElementById("form-view").hidden = true;
+          document.getElementById("done-view").hidden = false;
+        } catch (err) {
+          console.error(err);
+          show("No se pudo eliminar la cuenta. Intenta de nuevo en unos minutos.", true);
+          refresh();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
